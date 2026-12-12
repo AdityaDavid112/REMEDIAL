@@ -23,7 +23,7 @@ window.PENGATURAN = {
   // URL Web App Google Apps Script yang menilai jawaban dan mencatat nilai ke Google Sheets.
   // WAJIB diisi: kunci jawaban hanya ada di server ini, jadi tanpa URL ini remedial tidak bisa dikerjakan.
   // Bentuknya seperti "https://script.google.com/macros/s/XXXX/exec". Cara membuatnya ada di README.md.
-  urlServer: "",
+  urlServer: "https://script.google.com/macros/s/AKfycbyQaCNgjhVsM8GeD4CxgVmJbAg7EUIYDB4hkdoEY31fGog-8BLbD5mFqHBZSsD2VDW2SQ/exec",
 
   // Peringatan saat siswa pindah tab, pindah aplikasi, atau keluar dari layar penuh.
   // 0 = hanya peringatan dan dicatat. Angka lain, misalnya 5 = jawaban otomatis
