@@ -13,7 +13,9 @@
 // ===== PENGATURAN (samakan dengan assets/config.js) =====
 var KKM = 75;
 var SATU_KALI_PENGERJAAN = true;
-var NAMA_SHEET = 'Rekap';
+var NAMA_SHEET = 'Rekap';          // semua data lengkap (dipakai server, jangan diubah namanya)
+// Sheet rekap sederhana per kelas: Nama, Waktu pengerjaan, Nilai, Status.
+var DAFTAR_KELAS = ['X Farmasi', 'X Keperawatan', 'XI Farmasi', 'XI Keperawatan', 'XII Farmasi', 'XII Keperawatan'];
 // ID spreadsheet rekap (opsional). Kosongkan: server memakai spreadsheet tempat skrip ini
 // dibuat, atau membuat spreadsheet baru "Rekap Remedial PSAS" di Google Drive Anda.
 var ID_SPREADSHEET = '';
@@ -78,6 +80,7 @@ function doGet() {
 function siapkan() {
   var ss = ambilSpreadsheet();
   ambilSheet();
+  perbaruiRekapKelas(null);
   Logger.log('Kunci jawaban: ' + (typeof KUNCI === 'object' ? 'terisi (' + Object.keys(KUNCI).join(', ') + ')' : 'BELUM DIISI'));
   Logger.log('Rekap nilai ada di: ' + ss.getUrl());
 }
@@ -136,6 +139,7 @@ function kumpul(data) {
     jawaban: JSON.stringify(data.jawaban || {})
   };
   sheet.appendRow(KOLOM.map(function (k) { return isi[k[0]]; }));
+  try { perbaruiRekapKelas(null); } catch (err) { /* rekap per kelas gagal: data utama tetap tersimpan */ }
   return jawabanHasil(hasil, false);
 }
 
@@ -210,6 +214,36 @@ function nilaiUlangSemua() {
     baris[col.poinMenjodohkan] = h.rincian.jodoh.poin;
   }
   sheet.getRange(1, 1, nilai.length, KOLOM.length).setValues(nilai);
+  perbaruiRekapKelas(null);
+}
+
+/**
+ * Menyusun ulang sheet rekap per kelas dari sheet "Rekap".
+ * kelas = nama kelas tertentu, atau null untuk semua kelas.
+ * Jika baris di sheet "Rekap" dihapus, jalankan fungsi ini dari editor agar rekap per kelas ikut diperbarui.
+ */
+function perbaruiRekapKelas(kelas) {
+  var ss = ambilSpreadsheet();
+  var data = semuaBaris(ambilSheet());
+  var c = {};
+  KOLOM.forEach(function (k, i) { c[k[0]] = i; });
+  var daftar = kelas ? [kelas] : DAFTAR_KELAS.slice();
+  data.forEach(function (b) { var k = String(b[c.kelas]); if (!kelas && daftar.indexOf(k) < 0) daftar.push(k); });
+  daftar.forEach(function (namaKelas) {
+    var baris = data.filter(function (b) { return String(b[c.kelas]) === namaKelas; })
+      .sort(function (a, b) { return String(a[c.nama]).localeCompare(String(b[c.nama])); })
+      .map(function (b, i) { return [i + 1, b[c.nama], b[c.lamaPengerjaan], b[c.nilai], b[c.status]]; });
+    var sh = ss.getSheetByName(namaKelas);
+    if (!sh) {
+      var urutan = DAFTAR_KELAS.indexOf(namaKelas);
+      sh = urutan >= 0 ? ss.insertSheet(namaKelas, Math.min(urutan, ss.getSheets().length)) : ss.insertSheet(namaKelas);
+    }
+    sh.clearContents();
+    var isi = [['No', 'Nama', 'Waktu pengerjaan', 'Nilai', 'Status']].concat(baris);
+    sh.getRange(1, 1, isi.length, 5).setValues(isi);
+    sh.getRange(1, 1, 1, 5).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  });
 }
 
 // ---------- Sheet ----------
@@ -274,8 +308,9 @@ function indeksKolom(nama) {
 }
 function rapikan(t) { return String(t === undefined || t === null ? '' : t).trim().replace(/\s+/g, ' '); }
 function formatDurasi(detik) {
-  var m = Math.floor(detik / 60), d = Math.round(detik % 60);
-  return m + ' menit ' + d + ' detik';
+  detik = Math.max(0, Math.round(detik));
+  var j = Math.floor(detik / 3600), m = Math.floor((detik % 3600) / 60), d = detik % 60;
+  return (j ? j + ' jam ' : '') + m + ' menit ' + d + ' detik';
 }
 function balas(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);

@@ -83,7 +83,12 @@ Website ini **tidak bisa dikerjakan** sebelum server penilaian dipasang, karena 
 
 Jika `Kode.gs` atau `Kunci.gs` diubah setelahnya, klik **Terapkan → Kelola deployment → ikon pensil → Versi: Versi baru → Terapkan** agar perubahan dipakai. URL-nya tetap sama.
 
-Setiap siswa yang mengumpulkan tercatat di sheet **Rekap**: nama, kelas, nilai, status, poin per jenis soal, jumlah meninggalkan halaman, muat ulang, lama pengerjaan, dan data jawaban. Untuk mengizinkan siswa mengulang, hapus barisnya di sheet Rekap. Jika siswa memakai perangkat yang sama, hapus juga data situs ini di browser perangkat tersebut.
+Nilai tercatat di spreadsheet **Rekap Remedial PSAS** (Google Drive Anda):
+
+- **Satu sheet per kelas** (X Farmasi, X Keperawatan, XI Farmasi, XI Keperawatan, XII Farmasi, XII Keperawatan) berisi rekap sederhana: No, Nama, Waktu pengerjaan, Nilai, dan Status. Sheet ini disusun ulang otomatis setiap ada siswa yang mengumpulkan.
+- Sheet **Rekap** berisi data lengkap dan dipakai server; jangan diganti namanya.
+
+Data lengkap di sheet **Rekap**: nama, kelas, nilai, status, poin per jenis soal, jumlah meninggalkan halaman, muat ulang, lama pengerjaan, dan data jawaban. Untuk mengizinkan siswa mengulang, hapus barisnya di sheet Rekap, lalu jalankan fungsi **perbaruiRekapKelas** dari editor Apps Script agar sheet per kelas ikut diperbarui. Jika siswa memakai perangkat yang sama, hapus juga data situs ini di browser perangkat tersebut.
 
 ## Catatan keamanan
 

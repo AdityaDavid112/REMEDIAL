@@ -88,8 +88,9 @@
     return [j, m, d].map(function (x) { return (x < 10 ? '0' : '') + x; }).join(':');
   }
   function formatDurasi(detik) {
-    var m = Math.floor(detik / 60), d = detik % 60;
-    return m + ' menit ' + d + ' detik';
+    detik = Math.max(0, Math.round(detik));
+    var j = Math.floor(detik / 3600), m = Math.floor((detik % 3600) / 60), d = detik % 60;
+    return (j ? j + ' jam ' : '') + m + ' menit ' + d + ' detik';
   }
   function formatTanggal(ts) {
     try { return new Date(ts).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); }
