@@ -4,7 +4,7 @@
  */
 window.PENGATURAN = {
   namaUjian: "Remedial PSAS",
-  namaSekolah: "[NAMA SEKOLAH]",
+  namaSekolah: "SMKS Sentosa Cilawu",
   tahunAjaran: "2026/2027",
 
   // Lama pengerjaan dalam menit (120 = 2 jam).

@@ -3,6 +3,7 @@
 
   var P = window.PENGATURAN || {};
   var BANK = window.BANK_SOAL || {};
+  var SISWA = window.DAFTAR_SISWA || {};
   var KUNCI = {
     aktif: 'remedial-psas:aktif',
     selesai: 'remedial-psas:selesai',
@@ -142,6 +143,28 @@
 
   function jumlahSoal(kelas) { return BANK[kelas] ? BANK[kelas].soal.length : 25; }
 
+  // Nama dipilih dari daftar siswa kelas tersebut. Jika kelas tidak punya daftar, siswa menulis nama.
+  function isianNama() {
+    var daftar = form.rombel ? SISWA[form.rombel] : null;
+    if (form.rombel && !(daftar && daftar.length)) {
+      return '<input class="isian" id="isian-nama" name="nama" type="text" autocomplete="name" maxlength="80" value="' + esc(form.nama) + '" placeholder="Tulis nama lengkap sesuai absen">';
+    }
+    var opsi = '<option value="">' + (form.rombel ? 'Pilih namamu' : 'Pilih kelas terlebih dahulu') + '</option>';
+    if (daftar) {
+      opsi += daftar.map(function (n) {
+        return '<option value="' + esc(n) + '"' + (form.nama === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('');
+    }
+    return '<select class="isian" id="isian-nama" name="nama"' + (form.rombel ? '' : ' disabled') + '>' + opsi + '</select>';
+  }
+  function perbaruiIsianNama() {
+    var lama = document.getElementById('isian-nama');
+    if (!lama) return;
+    var wadah = document.createElement('div');
+    wadah.innerHTML = isianNama();
+    lama.parentNode.replaceChild(wadah.firstChild, lama);
+  }
+
   function tampilBeranda() {
     hentikanDetak();
     document.body.classList.remove('mode-ujian');
@@ -170,12 +193,11 @@
       ? '<div class="pemberitahuan">' + IKON.infoKecil + '<span>Server penilaian belum dipasang, jadi remedial belum bisa dikerjakan. Guru perlu mengisi <b>urlServer</b> di file assets/config.js (lihat README).</span></div>'
       : '<form class="kartu-form" id="form-mulai" novalidate>' +
         '<div><div class="langkah">Langkah 2 dari 2</div><h2>Data siswa</h2></div>' +
-        '<div class="kolom"><label for="isian-nama">Nama lengkap</label>' +
-        '<input class="isian" id="isian-nama" name="nama" type="text" autocomplete="name" maxlength="80" value="' + esc(form.nama) + '" placeholder="Tulis nama lengkap sesuai absen">' +
-        '<span class="galat" id="galat-nama" hidden></span></div>' +
         '<div class="kolom"><label for="isian-rombel">Kelas</label>' +
         '<select class="isian" id="isian-rombel" name="rombel"' + (form.jenjang ? '' : ' disabled') + '>' + opsiRombel + '</select>' +
         '<span class="galat" id="galat-rombel" hidden></span></div>' +
+        '<div class="kolom"><label for="isian-nama">Nama lengkap</label>' + isianNama() +
+        '<span class="galat" id="galat-nama" hidden></span></div>' +
         '<span class="galat" id="galat-jenjang" hidden></span>' +
         '<button type="submit" class="tombol tombol-utama tombol-besar lebar">Mulai mengerjakan ' + IKON.mulai + '</button>' +
         '<p class="bantuan">Waktu mulai berjalan setelah kamu menekan tombol ini dan mengonfirmasi.</p>' +
@@ -218,8 +240,11 @@
     var ok = true;
     tampilGalat('galat-jenjang', form.jenjang ? '' : 'Pilih jenjang kelas terlebih dahulu (X, XI, atau XII).');
     if (!form.jenjang) ok = false;
-    if (form.nama.length < 3) { tampilGalat('galat-nama', 'Tulis nama lengkap (minimal 3 huruf).'); ok = false; } else tampilGalat('galat-nama', '');
     if (form.jenjang && !form.rombel) { tampilGalat('galat-rombel', 'Pilih kelasmu.'); ok = false; } else tampilGalat('galat-rombel', '');
+    var pakaiDaftar = document.getElementById('isian-nama').tagName === 'SELECT';
+    if (form.rombel && (pakaiDaftar ? !form.nama : form.nama.length < 3)) {
+      tampilGalat('galat-nama', pakaiDaftar ? 'Pilih namamu dari daftar.' : 'Tulis nama lengkap (minimal 3 huruf).'); ok = false;
+    } else tampilGalat('galat-nama', '');
     if (!ok) return;
 
     var sudah = baca(KUNCI.selesai, {})[kunciSiswa(form.nama, form.rombel)];
@@ -855,10 +880,8 @@
     switch (aksi) {
       case 'tema': gantiTema(); break;
       case 'pilih-jenjang': {
-        var namaEl = document.getElementById('isian-nama');
-        if (namaEl) form.nama = namaEl.value;
         var k = el.getAttribute('data-kelas');
-        if (form.jenjang !== k) { form.jenjang = k; form.rombel = ''; }
+        if (form.jenjang !== k) { form.jenjang = k; form.rombel = ''; form.nama = ''; }
         tampilBeranda();
         var t = app.querySelector('[data-aksi="pilih-jenjang"][data-kelas="' + k + '"]');
         if (t) t.focus();
@@ -912,7 +935,14 @@
     if (e.target && e.target.id === 'form-mulai') { e.preventDefault(); kirimForm(); }
   });
   document.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'isian-rombel') { form.rombel = e.target.value; tampilGalat('galat-rombel', ''); }
+    if (e.target && e.target.id === 'isian-rombel') {
+      form.rombel = e.target.value;
+      form.nama = '';
+      tampilGalat('galat-rombel', '');
+      tampilGalat('galat-nama', '');
+      perbaruiIsianNama();
+    }
+    if (e.target && e.target.id === 'isian-nama') { form.nama = e.target.value; tampilGalat('galat-nama', ''); }
   });
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'isian-nama') form.nama = e.target.value;

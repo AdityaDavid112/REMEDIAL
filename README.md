@@ -1,7 +1,7 @@
 # Remedial PSAS
 
 Website remedial Penilaian Sumatif Akhir Semester (PSAS) untuk kelas X, XI, dan XII (Farmasi dan Keperawatan).
-Siswa memilih jenjang, mengisi nama lengkap dan kelas, lalu langsung mengerjakan 25 soal.
+Siswa memilih jenjang, kelas, dan namanya dari daftar, lalu langsung mengerjakan 25 soal.
 
 ## Fitur
 
@@ -30,10 +30,12 @@ Siswa memilih jenjang, mengisi nama lengkap dan kelas, lalu langsung mengerjakan
 | `assets/config.js` | **Pengaturan** (nama sekolah, durasi, KKM, kelas, URL server, dll.) |
 | `assets/app.js` | Logika website |
 | `assets/style.css` | Tampilan (tema Klinik Teal) |
+| `assets/daftar-siswa.js` | Daftar nama siswa per kelas untuk pilihan nama (dibuat otomatis, hanya nama) |
 | `assets/bank-soal.js` | Soal untuk website, **tanpa kunci jawaban** (dibuat otomatis) |
 | `tools/apps-script/Kode.gs` | Kode server penilaian untuk Google Apps Script |
+| `tools/build-siswa.py` | Pembuat `assets/daftar-siswa.js` dari file nilai rapor |
 | `tools/build-soal.py` | Pembuat `assets/bank-soal.js` dan `rahasia/Kunci.gs` |
-| `rahasia/` | Sumber soal, kunci jawaban, dan `Kunci.gs`. **Tidak diunggah ke GitHub** (lihat `.gitignore`); simpan salinannya di tempat aman. |
+| `rahasia/` | Sumber soal, kunci jawaban, `Kunci.gs`, dan file nilai rapor (`nilai-rapor/`). **Tidak diunggah ke GitHub** (lihat `.gitignore`); simpan salinannya di tempat aman. |
 
 ## Mengubah pengaturan
 
@@ -46,6 +48,13 @@ Jika `kkm` atau `satuKaliPengerjaan` diubah, ubah juga `KKM` dan `SATU_KALI_PENG
 2. Jalankan `python3 tools/build-soal.py`. Perintah ini memperbarui `assets/bank-soal.js` (soal untuk website) dan `rahasia/Kunci.gs` (kunci untuk server).
 3. Tempel ulang isi `rahasia/Kunci.gs` ke file **Kunci.gs** di Apps Script, lalu simpan.
 4. Jika ada kunci yang diperbaiki setelah siswa mengerjakan, buka Apps Script, pilih fungsi **nilaiUlangSemua**, lalu klik **Jalankan**. Semua nilai di sheet Rekap dihitung ulang dari jawaban yang tersimpan.
+
+## Mengubah daftar siswa
+
+1. Simpan file nilai rapor (.xlsx) setiap kelas di `rahasia/nilai-rapor/`. Format file sama dengan rekap nilai rapor: baris `Kelas : X Farmasi` dan kolom `Nama Siswa`.
+2. Jalankan `python3 tools/build-siswa.py`. Hanya nama dan kelas yang masuk ke website; NIS dan nilai tidak ikut.
+
+Jika sebuah kelas tidak ada di daftar, siswa kelas itu menulis namanya sendiri.
 
 ## Menjalankan di komputer sendiri
 
