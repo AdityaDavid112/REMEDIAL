@@ -601,19 +601,33 @@
       try { var h = keluar.call(document); if (h && h.catch) h.catch(function () {}); } catch (e) { /* abaikan */ }
     }
   }
+  function sedangLayarPenuh() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function layarPenuhDidukung() {
+    var el = document.documentElement;
+    return !!(P.layarPenuh && (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
   function saatLayarPenuhBerubah() {
-    var penuh = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var penuh = sedangLayarPenuh();
     if (S && P.layarPenuh && layarPenuhAktif && !penuh) {
-      catatPelanggaran('Keluar dari layar penuh');
-      tampilPeringatan('layar');
+      // Di HP, pindah tab juga membuat browser keluar dari layar penuh. Tunggu sebentar:
+      // jika ternyata siswa meninggalkan halaman, kejadian itu sudah dihitung sebagai satu pelanggaran.
+      setTimeout(function () {
+        if (!S || sedangPergi || document.hidden || sedangLayarPenuh()) return;
+        if (catatPelanggaran('Keluar dari layar penuh')) tampilPeringatan('layar');
+      }, 800);
     }
     layarPenuhAktif = penuh;
   }
 
+  // Kejadian yang berdekatan (kurang dari 2 detik) dihitung sebagai satu pelanggaran.
+  var JEDA_GABUNG = 2000;
   function catatPelanggaran(jenis) {
-    if (!S) return;
+    if (!S) return false;
+    var akhir = S.pelanggaran[S.pelanggaran.length - 1];
+    if (akhir && Date.now() - akhir.waktu < JEDA_GABUNG) return false;
     S.pelanggaran.push({ waktu: Date.now(), jenis: jenis });
     simpanS();
+    return true;
   }
   function saatPergi(jenis) {
     if (!S || sedangPergi) return;
@@ -633,11 +647,12 @@
       kumpulkan('Dikumpulkan otomatis karena meninggalkan halaman ujian ' + n + ' kali');
       return;
     }
-    var bisaPenuh = jenis === 'layar' && P.layarPenuh;
+    var bisaPenuh = layarPenuhDidukung() && !sedangLayarPenuh();
     bukaModal('<div class="modal-ikon peringatan">' + IKON.awas + '</div>' +
       '<h2 id="judul-modal">Peringatan' + (n > 1 ? ' ke-' + n : '') + '</h2>' +
       '<p>Kamu terdeteksi <b>' + (jenis === 'layar' ? 'keluar dari layar penuh' : 'meninggalkan halaman ujian') + '</b>' +
       (jenis === 'layar' ? '' : ' (pindah tab, membuka aplikasi lain, atau menutup layar)') + '.</p>' +
+      (bisaPenuh ? '<p>Tekan tombol di bawah untuk kembali ke layar penuh.</p>' : '') +
       '<p>Kejadian ini sudah <b>dicatat</b> dan akan dilaporkan kepada guru bersama nilaimu. Total: <b>' + n + ' kali</b>.</p>' +
       (batas > 0 ? '<p>Jika mencapai ' + batas + ' kali, jawabanmu akan dikumpulkan otomatis (tersisa ' + (batas - n) + ' kali).</p>' : '') +
       '<div class="modal-aksi"><button type="button" class="tombol tombol-utama" data-aksi="tutup-peringatan" data-penuh="' + (bisaPenuh ? '1' : '') + '" data-fokus>' +
