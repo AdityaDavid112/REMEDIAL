@@ -14,6 +14,9 @@
 var KKM = 75;
 var SATU_KALI_PENGERJAAN = true;
 var NAMA_SHEET = 'Rekap';
+// ID spreadsheet rekap (opsional). Kosongkan: server memakai spreadsheet tempat skrip ini
+// dibuat, atau membuat spreadsheet baru "Rekap Remedial PSAS" di Google Drive Anda.
+var ID_SPREADSHEET = '';
 // =========================================================
 
 var URUTAN_JENIS = ['pg', 'bs', 'cocok', 'jodoh'];
@@ -66,6 +69,17 @@ function doGet() {
     pesan: siap ? 'Server penilaian Remedial PSAS aktif.' : 'File Kunci.gs belum diisi.',
     jenjang: siap ? Object.keys(KUNCI) : []
   });
+}
+
+/**
+ * Jalankan SEKALI dari editor Apps Script (pilih "siapkan" lalu klik Jalankan) dan izinkan aksesnya.
+ * Fungsi ini menyiapkan spreadsheet rekap dan menuliskan tautannya di Log eksekusi.
+ */
+function siapkan() {
+  var ss = ambilSpreadsheet();
+  ambilSheet();
+  Logger.log('Kunci jawaban: ' + (typeof KUNCI === 'object' ? 'terisi (' + Object.keys(KUNCI).join(', ') + ')' : 'BELUM DIISI'));
+  Logger.log('Rekap nilai ada di: ' + ss.getUrl());
 }
 
 // ---------- Permintaan ----------
@@ -200,8 +214,23 @@ function nilaiUlangSemua() {
 
 // ---------- Sheet ----------
 
-function ambilSheet() {
+function ambilSpreadsheet() {
+  if (ID_SPREADSHEET) return SpreadsheetApp.openById(ID_SPREADSHEET);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  // Skrip berdiri sendiri (tidak dibuat dari dalam Google Sheets): pakai atau buat spreadsheet sendiri.
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ID_SPREADSHEET');
+  if (id) {
+    try { return SpreadsheetApp.openById(id); } catch (e) { /* terhapus: buat yang baru */ }
+  }
+  ss = SpreadsheetApp.create('Rekap Remedial PSAS');
+  props.setProperty('ID_SPREADSHEET', ss.getId());
+  return ss;
+}
+
+function ambilSheet() {
+  var ss = ambilSpreadsheet();
   var sheet = ss.getSheetByName(NAMA_SHEET) || ss.insertSheet(NAMA_SHEET);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(KOLOM.map(function (k) { return k[1]; }));

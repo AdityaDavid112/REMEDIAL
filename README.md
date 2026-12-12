@@ -77,8 +77,9 @@ Website ini **tidak bisa dikerjakan** sebelum server penilaian dipasang, karena 
    - Jalankan sebagai: **Saya**
    - Yang memiliki akses: **Siapa saja**
 5. Klik **Terapkan**, izinkan akses, lalu salin **URL aplikasi web** (berakhiran `/exec`).
-6. Buka URL tersebut di browser. Jika muncul `"Server penilaian Remedial PSAS aktif."`, server siap.
-7. Tempel URL tersebut ke `urlServer` di `assets/config.js`.
+6. Di editor Apps Script, pilih fungsi **siapkan** di bilah atas, klik **Jalankan**, lalu izinkan akses. Tautan spreadsheet rekap tertulis di **Log eksekusi**. Jika proyek Apps Script dibuat langsung di script.google.com (bukan dari menu Ekstensi di Google Sheets), server otomatis membuat spreadsheet baru bernama "Rekap Remedial PSAS" di Google Drive Anda.
+7. Buka URL tersebut di browser. Jika muncul `"Server penilaian Remedial PSAS aktif."`, server siap.
+8. Tempel URL tersebut ke `urlServer` di `assets/config.js`.
 
 Jika `Kode.gs` atau `Kunci.gs` diubah setelahnya, klik **Terapkan → Kelola deployment → ikon pensil → Versi: Versi baru → Terapkan** agar perubahan dipakai. URL-nya tetap sama.
 
