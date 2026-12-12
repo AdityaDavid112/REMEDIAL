@@ -14,7 +14,7 @@
 var KKM = 75;
 var SATU_KALI_PENGERJAAN = true;
 var NAMA_SHEET = 'Rekap';          // semua data lengkap (dipakai server, jangan diubah namanya)
-// Sheet rekap sederhana per kelas: Nama, Waktu pengerjaan, Nilai, Status.
+// Sheet rekap sederhana per kelas: Nama, Waktu pengerjaan (tanggal dan jam), Nilai, Status, Jumlah peringatan.
 var DAFTAR_KELAS = ['X Farmasi', 'X Keperawatan', 'XI Farmasi', 'XI Keperawatan', 'XII Farmasi', 'XII Keperawatan'];
 // ID spreadsheet rekap (opsional). Kosongkan: server memakai spreadsheet tempat skrip ini
 // dibuat, atau membuat spreadsheet baru "Rekap Remedial PSAS" di Google Drive Anda.
@@ -232,16 +232,19 @@ function perbaruiRekapKelas(kelas) {
   daftar.forEach(function (namaKelas) {
     var baris = data.filter(function (b) { return String(b[c.kelas]) === namaKelas; })
       .sort(function (a, b) { return String(a[c.nama]).localeCompare(String(b[c.nama])); })
-      .map(function (b, i) { return [i + 1, b[c.nama], b[c.lamaPengerjaan], b[c.nilai], b[c.status]]; });
+      .map(function (b, i) {
+        return [i + 1, b[c.nama], b[c.waktu], b[c.nilai], b[c.status], Number(b[c.meninggalkanHalaman]) || 0];
+      });
     var sh = ss.getSheetByName(namaKelas);
     if (!sh) {
       var urutan = DAFTAR_KELAS.indexOf(namaKelas);
       sh = urutan >= 0 ? ss.insertSheet(namaKelas, Math.min(urutan, ss.getSheets().length)) : ss.insertSheet(namaKelas);
     }
     sh.clearContents();
-    var isi = [['No', 'Nama', 'Waktu pengerjaan', 'Nilai', 'Status']].concat(baris);
-    sh.getRange(1, 1, isi.length, 5).setValues(isi);
-    sh.getRange(1, 1, 1, 5).setFontWeight('bold');
+    var isi = [['No', 'Nama', 'Waktu pengerjaan', 'Nilai', 'Status', 'Jumlah peringatan']].concat(baris);
+    sh.getRange(1, 1, isi.length, 6).setValues(isi);
+    sh.getRange(1, 1, 1, 6).setFontWeight('bold');
+    if (baris.length) sh.getRange(2, 3, baris.length, 1).setNumberFormat('dd/mm/yyyy hh:mm');
     sh.setFrozenRows(1);
   });
 }

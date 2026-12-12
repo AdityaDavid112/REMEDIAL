@@ -85,7 +85,7 @@ Jika `Kode.gs` atau `Kunci.gs` diubah setelahnya, klik **Terapkan → Kelola dep
 
 Nilai tercatat di spreadsheet **Rekap Remedial PSAS** (Google Drive Anda):
 
-- **Satu sheet per kelas** (X Farmasi, X Keperawatan, XI Farmasi, XI Keperawatan, XII Farmasi, XII Keperawatan) berisi rekap sederhana: No, Nama, Waktu pengerjaan, Nilai, dan Status. Sheet ini disusun ulang otomatis setiap ada siswa yang mengumpulkan.
+- **Satu sheet per kelas** (X Farmasi, X Keperawatan, XI Farmasi, XI Keperawatan, XII Farmasi, XII Keperawatan) berisi rekap sederhana: No, Nama, Waktu pengerjaan (tanggal dan jam dikumpulkan), Nilai (nilai asli hasil pengerjaan), Status, dan Jumlah peringatan (berapa kali siswa meninggalkan halaman ujian). Sheet ini disusun ulang otomatis setiap ada siswa yang mengumpulkan.
 - Sheet **Rekap** berisi data lengkap dan dipakai server; jangan diganti namanya.
 
 Data lengkap di sheet **Rekap**: nama, kelas, nilai, status, poin per jenis soal, jumlah meninggalkan halaman, muat ulang, lama pengerjaan, dan data jawaban. Untuk mengizinkan siswa mengulang, hapus barisnya di sheet Rekap, lalu jalankan fungsi **perbaruiRekapKelas** dari editor Apps Script agar sheet per kelas ikut diperbarui. Jika siswa memakai perangkat yang sama, hapus juga data situs ini di browser perangkat tersebut.
